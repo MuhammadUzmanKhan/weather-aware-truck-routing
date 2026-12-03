@@ -144,5 +144,5 @@ One container serves both the API and the built SPA.
 - **Snow** uses snowfall depth per hour (in/hr), matching the spec's units. Rain is rain plus convective showers.
 - **ETAs** use the routing engine's truck drive times with no rest or hours-of-service stops. The trip must finish within the forecast range, so departure is limited to the next 7 days.
 - **Free public APIs:** Valhalla, OSRM and Photon are community servers. Open-Meteo's free tier allows about 600 location-lookups per minute, and one plan uses roughly 100–400 of them (fewer when cached). Under heavy use the API returns a clear "retry in a minute" message. For production you would self-host Valhalla and use a paid weather key.
-- **Input hardening:** all numeric inputs must be finite and in range, heatmap corridors are capped in size, and the grid search has hard limits on points and memory. Upstream errors are logged server-side (API key redacted) and the client only sees a generic message.
+- **Input hardening:** all numeric inputs must be finite and in range, heatmap corridors are capped in size, and the grid search has hard limits on points and memory. Upstream failures are logged server-side by type only (no URLs, keys or search text) and the client only sees a generic message.
 - Routes are US/Canada-oriented in the examples but work anywhere the routing data covers.

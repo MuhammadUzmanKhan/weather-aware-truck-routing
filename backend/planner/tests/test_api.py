@@ -91,7 +91,7 @@ class InputHardeningTests(SimpleTestCase):
         return self.client.post("/api/heatmap", body, content_type="application/json")
 
     def test_heatmap_rejects_non_finite_and_out_of_range_coordinates(self):
-        for bad in (["nan", 40.0], [-100.0, "inf"], [-200.0, 40.0], [-100.0, 95.0]):
+        for bad in (["nan", 40.0], [-100.0, "inf"], [-200.0, 40.0], [-100.0, 95.0], [-100.0], [1, 2, 3], "x"):
             with self.subTest(bad=bad):
                 self.assertEqual(self.heatmap([[[-100.0, 40.0], bad]]).status_code, 400)
 

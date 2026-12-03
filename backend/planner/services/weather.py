@@ -107,12 +107,6 @@ def _cache_key(cell: LatLon, start_date: str, end_date: str) -> str:
     return f"wx:v1:{cell[0]}:{cell[1]}:{start_date}:{end_date}"
 
 
-def _redact(text: str) -> str:
-    """Keep the API key (sent as a query parameter) out of logs."""
-    key = settings.OPEN_METEO_API_KEY
-    return text.replace(key, "***") if key else text
-
-
 def _fetch_batch(cells: Sequence[LatLon], start_date: str, end_date: str) -> List[dict]:
     params = {
         "latitude": ",".join(f"{c[0]:.4f}" for c in cells),
@@ -132,12 +126,13 @@ def _fetch_batch(cells: Sequence[LatLon], start_date: str, end_date: str) -> Lis
     try:
         resp = requests.get(settings.OPEN_METEO_URL, params=params, headers=headers, timeout=REQUEST_TIMEOUT_S)
     except requests.RequestException as exc:
-        logger.warning("Weather request failed: %s", _redact(str(exc)))
+        # Log only the exception type: its text includes the request URL (API key, coordinates).
+        logger.warning("Weather request failed: %s", type(exc).__name__)
         raise WeatherError("Weather service is unreachable; please retry shortly.") from None
     if resp.status_code == 429:
         raise WeatherError("Weather service rate limit reached; please retry in a minute.")
     if resp.status_code != 200:
-        logger.warning("Weather service returned %s: %s", resp.status_code, _redact(resp.text[:200]))
+        logger.warning("Weather service returned HTTP %s", resp.status_code)
         raise WeatherError("Weather service returned an error; please retry shortly.")
     data = resp.json()
     results = data if isinstance(data, list) else [data]

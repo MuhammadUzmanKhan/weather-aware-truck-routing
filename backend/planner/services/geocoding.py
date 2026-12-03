@@ -43,7 +43,8 @@ def search(query: str, limit: int = 5) -> List[dict]:
         )
         resp.raise_for_status()
     except requests.RequestException as exc:
-        logger.warning("Geocoding request failed: %s", exc)
+        # Exception text contains the URL with the user's search query; log the type only.
+        logger.warning("Geocoding request failed: %s", type(exc).__name__)
         raise GeocodingError("Place search is temporarily unavailable; please retry.") from None
     results = [
         {"label": _label(f["properties"]), "lat": f["geometry"]["coordinates"][1], "lon": f["geometry"]["coordinates"][0]}

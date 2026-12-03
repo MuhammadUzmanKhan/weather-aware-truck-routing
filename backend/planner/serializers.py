@@ -62,7 +62,11 @@ class LonLatField(serializers.ListField):
         super().__init__(child=FiniteFloatField(), min_length=2, max_length=2, **kwargs)
 
     def to_internal_value(self, data):
-        lon, lat = super().to_internal_value(data)
+        values = super().to_internal_value(data)
+        # Length validators run after this method, so check before unpacking.
+        if len(values) != 2:
+            raise serializers.ValidationError("Expected a [lon, lat] pair.")
+        lon, lat = values
         if not (-180 <= lon <= 180 and -90 <= lat <= 90):
             raise serializers.ValidationError("Coordinates out of range.")
         return [lon, lat]

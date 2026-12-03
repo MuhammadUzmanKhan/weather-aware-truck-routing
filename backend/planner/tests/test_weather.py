@@ -80,4 +80,4 @@ class WeatherErrorTests(SimpleTestCase):
                     weather._fetch_batch([(40.0, -100.0)], "2030-01-01", "2030-01-02")
         self.assertNotIn(secret, str(ctx.exception))
         self.assertNotIn(secret, "\n".join(logs.output))
-        self.assertIn("***", "\n".join(logs.output))
+        self.assertIn("ConnectionError", "\n".join(logs.output))
