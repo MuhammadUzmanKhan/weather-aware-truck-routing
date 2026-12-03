@@ -23,6 +23,8 @@ MAX_POINTS = 220
 MIN_SPACING_M = 8_000
 MIN_HALF_WIDTH_M = 40_000
 MAX_HALF_WIDTH_M = 100_000
+MAX_CANDIDATES = 40_000  # grid points tested before the corridor filter
+MAX_LINE_POINTS = 3_000  # densified route vertices used for the distance test
 
 
 def _densify(line: np.ndarray, step_m: float) -> np.ndarray:
@@ -42,8 +44,13 @@ def corridor_grid(lines: Sequence[np.ndarray], max_points: int = MAX_POINTS):
     lat_min, lon_min = all_coords.min(axis=0) - (pad_lat, pad_lon)
     lat_max, lon_max = all_coords.max(axis=0) + (pad_lat, pad_lon)
 
+    bbox_area = ((lat_max - lat_min) * m_per_deg_lat) * ((lon_max - lon_min) * m_per_deg_lon)
+    total_len = sum(geo.cumulative_distance_m(line)[-1] for line in lines)
+    min_spacing = max(MIN_SPACING_M, math.sqrt(bbox_area / MAX_CANDIDATES))
+
     def grid_at(spacing: float) -> np.ndarray:
-        dense = np.vstack([_densify(line, spacing / 3) for line in lines])
+        step = max(spacing / 3, total_len / MAX_LINE_POINTS)
+        dense = np.vstack([_densify(line, step) for line in lines])
         lats = np.arange(lat_min, lat_max, spacing / m_per_deg_lat)
         lons = np.arange(lon_min, lon_max, spacing / m_per_deg_lon)
         grid = np.array(np.meshgrid(lats, lons, indexing="ij")).reshape(2, -1).T
@@ -52,15 +59,15 @@ def corridor_grid(lines: Sequence[np.ndarray], max_points: int = MAX_POINTS):
     # Point count scales with 1/spacing^2: start from the corridor-area guess
     # and rescale toward ~95% of the budget, keeping the densest grid that fits.
     longest_area = longest * 2 * half_width
-    spacing = max(MIN_SPACING_M, math.sqrt(longest_area / max_points))
+    spacing = max(min_spacing, math.sqrt(longest_area / max_points))
     best = None
     for _ in range(5):
         points = grid_at(spacing)
         if len(points) <= max_points and (best is None or len(points) > len(best[0])):
             best = (points, spacing)
-        if 0.85 * max_points <= len(points) <= max_points or (spacing <= MIN_SPACING_M and len(points) <= max_points):
+        if 0.85 * max_points <= len(points) <= max_points or (spacing <= min_spacing and len(points) <= max_points):
             break
-        spacing = max(MIN_SPACING_M, spacing * math.sqrt(len(points) / (0.95 * max_points)))
+        spacing = max(min_spacing, spacing * math.sqrt(len(points) / (0.95 * max_points)))
     return best if best is not None else (points[:max_points], spacing)
 
 

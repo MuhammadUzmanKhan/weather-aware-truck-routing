@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 from typing import List
 
 import requests
@@ -9,6 +10,7 @@ from django.conf import settings
 from django.core.cache import cache
 
 CACHE_TTL_S = 24 * 3600
+logger = logging.getLogger(__name__)
 
 
 class GeocodingError(Exception):
@@ -41,7 +43,8 @@ def search(query: str, limit: int = 5) -> List[dict]:
         )
         resp.raise_for_status()
     except requests.RequestException as exc:
-        raise GeocodingError(f"Geocoding service unavailable: {exc}") from exc
+        logger.warning("Geocoding request failed: %s", exc)
+        raise GeocodingError("Place search is temporarily unavailable; please retry.") from None
     results = [
         {"label": _label(f["properties"]), "lat": f["geometry"]["coordinates"][1], "lon": f["geometry"]["coordinates"][0]}
         for f in resp.json().get("features", [])

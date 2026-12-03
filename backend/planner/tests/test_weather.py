@@ -66,3 +66,18 @@ class FetchHourlyTests(SimpleTestCase):
     def test_rejects_trips_beyond_forecast_horizon(self):
         with self.assertRaises(weather.WeatherError):
             weather.fetch_hourly([(40, -100)], self.start, self.start + timedelta(days=20))
+
+
+class WeatherErrorTests(SimpleTestCase):
+    def test_upstream_errors_do_not_leak_details_or_api_key(self):
+        import requests
+
+        secret = "secret-key-123"
+        boom = requests.ConnectionError(f"failed GET ...?apikey={secret}")
+        with self.settings(OPEN_METEO_API_KEY=secret), patch("planner.services.weather.requests.get", side_effect=boom):
+            with self.assertLogs("planner.services.weather", "WARNING") as logs:
+                with self.assertRaises(weather.WeatherError) as ctx:
+                    weather._fetch_batch([(40.0, -100.0)], "2030-01-01", "2030-01-02")
+        self.assertNotIn(secret, str(ctx.exception))
+        self.assertNotIn(secret, "\n".join(logs.output))
+        self.assertIn("***", "\n".join(logs.output))

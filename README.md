@@ -83,7 +83,7 @@ backend/                      Django 5.2 + DRF (stateless, no DB)
       heatmap.py              corridor grid + hourly weights
       geocoding.py            Photon place search
       geo.py                  haversine, polyline decode, RDP simplification
-    tests/                    38 unit + API tests (network mocked)
+    tests/                    42 unit + API tests (network mocked)
 frontend/                     React 19 + TypeScript + Vite + MapLibre GL
   src/App.tsx                 state + data flow
   src/components/             MapView, PlanForm, PlaceInput, RouteCard, CheckpointList, Recommendation, TimeSlider
@@ -109,6 +109,7 @@ Requirements: Python 3.10+ (3.12 recommended), Node 20+.
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+export DJANGO_DEBUG=true              # secure defaults otherwise: debug off, secret key required
 python manage.py runserver            # http://127.0.0.1:8000
 
 # UI (second terminal)
@@ -120,7 +121,7 @@ npm run dev                           # http://localhost:5173 (proxies /api to :
 Tests and checks:
 
 ```bash
-cd backend && python manage.py test planner
+cd backend && DJANGO_DEBUG=true python manage.py test planner
 cd frontend && npm run lint && npm run build
 ```
 
@@ -143,4 +144,5 @@ One container serves both the API and the built SPA.
 - **Snow** uses snowfall depth per hour (in/hr), matching the spec's units. Rain is rain plus convective showers.
 - **ETAs** use the routing engine's truck drive times with no rest or hours-of-service stops. The trip must finish within the forecast range, so departure is limited to the next 7 days.
 - **Free public APIs:** Valhalla, OSRM and Photon are community servers. Open-Meteo's free tier allows about 600 location-lookups per minute, and one plan uses roughly 100–400 of them (fewer when cached). Under heavy use the API returns a clear "retry in a minute" message. For production you would self-host Valhalla and use a paid weather key.
+- **Input hardening:** all numeric inputs must be finite and in range, heatmap corridors are capped in size, and the grid search has hard limits on points and memory. Upstream errors are logged server-side (API key redacted) and the client only sees a generic message.
 - Routes are US/Canada-oriented in the examples but work anywhere the routing data covers.

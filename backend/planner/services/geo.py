@@ -115,6 +115,11 @@ def min_distance_to_polyline_m(points: np.ndarray, line: np.ndarray) -> np.ndarr
     mean_lat = np.radians(np.mean(line[:, 0]))
     kx = np.cos(mean_lat) * np.pi / 180 * EARTH_RADIUS_M
     ky = np.pi / 180 * EARTH_RADIUS_M
-    dx = (points[:, None, 1] - line[None, :, 1]) * kx
-    dy = (points[:, None, 0] - line[None, :, 0]) * ky
-    return np.sqrt(dx * dx + dy * dy).min(axis=1)
+    out = np.empty(len(points))
+    chunk = max(1, 2_000_000 // max(1, len(line)))  # bound the temporary matrix to ~16 MB
+    for start in range(0, len(points), chunk):
+        p = points[start : start + chunk]
+        dx = (p[:, None, 1] - line[None, :, 1]) * kx
+        dy = (p[:, None, 0] - line[None, :, 0]) * ky
+        out[start : start + chunk] = np.sqrt(dx * dx + dy * dy).min(axis=1)
+    return out

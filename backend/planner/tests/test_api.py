@@ -83,3 +83,28 @@ class HeatmapApiTests(SimpleTestCase):
         self.assertLessEqual(len(data["points"]), 220)
         self.assertEqual(len(data["weights"]), len(data["points"]))
         self.assertTrue(all(len(w) == 49 for w in data["weights"]))
+
+
+class InputHardeningTests(SimpleTestCase):
+    def heatmap(self, routes):
+        body = {"routes": routes, "departure": _departure().isoformat(), "load_lbs": 10_000}
+        return self.client.post("/api/heatmap", body, content_type="application/json")
+
+    def test_heatmap_rejects_non_finite_and_out_of_range_coordinates(self):
+        for bad in (["nan", 40.0], [-100.0, "inf"], [-200.0, 40.0], [-100.0, 95.0]):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.heatmap([[[-100.0, 40.0], bad]]).status_code, 400)
+
+    def test_heatmap_rejects_continent_spanning_corridor(self):
+        self.assertEqual(self.heatmap([[[-170.0, 10.0], [10.0, 70.0]]]).status_code, 400)
+
+    def test_plan_rejects_nan_numbers(self):
+        body = {
+            "origin": {"label": "A", "lat": "nan", "lon": -100.0},
+            "destination": {"label": "B", "lat": 40.0, "lon": -98.0},
+            "departure": _departure().isoformat(),
+            "load_lbs": "nan",
+        }
+        resp = self.client.post("/api/plan", body, content_type="application/json")
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(set(resp.json()), {"origin", "load_lbs"})
