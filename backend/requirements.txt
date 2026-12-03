@@ -1,0 +1,7 @@
+Django>=5.2,<6
+djangorestframework>=3.15,<3.16
+django-cors-headers>=4.3,<5
+requests>=2.31,<3
+numpy>=2.0,<3
+gunicorn>=22,<24
+whitenoise>=6.6,<7
