@@ -88,6 +88,7 @@ frontend/                     React 19 + TypeScript + Vite + MapLibre GL
   src/App.tsx                 state + data flow
   src/components/             MapView, PlanForm, PlaceInput, RouteCard, CheckpointList, Recommendation, TimeSlider
   src/lib/                    GeoJSON/expression builders, risk colours, formatting
+api/index.py, vercel.json    Vercel: Django as a serverless function, SPA on the CDN
 Dockerfile                    builds the SPA, serves it + API from one gunicorn process
 render.yaml                   one-click Render deploy
 ```
@@ -129,7 +130,9 @@ No API keys are needed. Optional environment variables: `OPEN_METEO_API_KEY` (co
 
 ## Deploy
 
-One container serves both the API and the built SPA.
+- **Vercel:** import the GitHub repo (Framework preset: Other; `vercel.json` configures everything) and add the environment variable `DJANGO_SECRET_KEY`. The React build is served from Vercel's CDN, and the Django API runs as a Python serverless function (`api/index.py`) behind `/api/*`.
+
+Or run one container that serves both the API and the built SPA:
 
 - **Render:** New → Blueprint → select this repo (`render.yaml`). It sets a random `DJANGO_SECRET_KEY` and turns debug off.
 - **Any Docker host:**

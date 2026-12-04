@@ -1,0 +1,2 @@
+# Used by Vercel's Python runtime; the backend's own list is the source of truth.
+-r backend/requirements.txt
