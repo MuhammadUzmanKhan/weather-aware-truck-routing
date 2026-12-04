@@ -5,3 +5,4 @@ requests>=2.31,<3
 numpy>=2.0,<3
 gunicorn>=22,<24
 whitenoise>=6.6,<7
+redis>=5,<6

@@ -1,2 +1,9 @@
-# Used by Vercel's Python runtime; the backend's own list is the source of truth.
--r backend/requirements.txt
+# Vercel Python runtime dependencies (its parser does not follow `-r` includes).
+# Keep in sync with backend/requirements.txt (gunicorn is only needed for Docker).
+Django>=5.2,<6
+djangorestframework>=3.15,<3.16
+django-cors-headers>=4.3,<5
+requests>=2.31,<3
+numpy>=2.0,<3
+whitenoise>=6.6,<7
+redis>=5,<6
