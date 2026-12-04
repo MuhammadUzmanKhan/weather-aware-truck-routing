@@ -130,7 +130,7 @@ No API keys are needed. Optional environment variables: `OPEN_METEO_API_KEY` (co
 
 ## Deploy
 
-- **Vercel:** import the GitHub repo (Framework preset: Other; `vercel.json` configures everything) and add the environment variable `DJANGO_SECRET_KEY`. The React build is served from Vercel's CDN, and the Django API runs as a Python serverless function (`api/index.py`) behind `/api/*`.
+- **Vercel:** import the GitHub repo (Framework preset: Other; `vercel.json` configures everything) and add the environment variable `DJANGO_SECRET_KEY`. Hostnames are picked up from Vercel's system variables; for a custom domain also set `DJANGO_ALLOWED_HOSTS`. Optionally set `REDIS_URL` (e.g. Upstash) to share rate limits and the forecast cache across serverless instances. The React build is served from Vercel's CDN, and the Django API runs as a Python serverless function (`api/index.py`) behind `/api/*`.
 
 Or run one container that serves both the API and the built SPA:
 
